@@ -1,13 +1,13 @@
 {
   "type": "minecraft-java",
-  "display": "Mohist - Minecraft",
+  "display": "Youer 1.21.1 - Minecraft",
   "icon": "minecraft-java",
   "data": {
     "build": {
       "type": "string",
       "value": "latest",
-      "display": "Mohist Build",
-      "desc": "Build to install. Use latest, or a numeric build id from https://api.mohistmc.com/project/mohist/1.20.1/builds (the id field). Replace 1.20.1 in that URL with the Minecraft version you selected. The short commit hash on the download page is not a build id.",
+      "display": "Youer Build",
+      "desc": "Build to install. Use latest, or a numeric build id from https://api.mohistmc.com/project/youer/1.21.1/builds (the id field, for example 1032). The short commit hash on the download page is not a build id.",
       "required": true,
       "userEdit": true
     },
@@ -27,14 +27,6 @@
       "required": true,
       "userEdit": false
     },
-    "javaversion": {
-      "type": "string",
-      "value": "17",
-      "display": "Java Version",
-      "desc": "Must match the Minecraft version. 1.18.2 through 1.20.2 need 17. 1.16.5 needs 11. 1.12.2 and 1.7.10 need 8.",
-      "required": true,
-      "userEdit": true
-    },
     "jvmArgs": {
       "type": "string",
       "value": "",
@@ -47,13 +39,13 @@
       "type": "integer",
       "value": 4096,
       "display": "Memory (MB)",
-      "desc": "How much memory in MB to allocate to the Java heap. Modded servers usually need 4 GB or more.",
+      "desc": "How much memory in MB to allocate to the Java heap. Youer's own start script uses 4 GB. Modded servers usually need more.",
       "required": true,
       "userEdit": false
     },
     "motd": {
       "type": "string",
-      "value": "A Mohist Server\\n\\u00A79 hosted on PufferPanel",
+      "value": "A Youer Server\\n\\u00A79 hosted on PufferPanel",
       "display": "MOTD message of the day",
       "desc": "Message shown in the server list, below the name. Color and formatting codes are supported.",
       "required": true,
@@ -66,25 +58,15 @@
       "desc": "What port to bind the server to",
       "required": true,
       "userEdit": false
-    },
-    "version": {
-      "type": "string",
-      "value": "1.20.1",
-      "display": "Minecraft Version",
-      "desc": "Mohist version to install. This is the Forge + Bukkit/Spigot hybrid. Supported: 1.20.1, 1.20.2, 1.19.4, 1.19.2, 1.18.2, 1.16.5, 1.12.2, 1.7.10. 1.21.1 is Youer, not Mohist.",
-      "required": true,
-      "userEdit": true
     }
   },
   "groups": [
     {
       "display": "General",
-      "description": "Mohist is the Forge + Bukkit/Spigot hybrid. Set Java to match the Minecraft version before installing.",
+      "description": "Youer 1.21.1 is the NeoForge + Bukkit/Spigot hybrid. It requires Java 21. This template does not install Forge Mohist.",
       "variables": [
         "eula",
-        "version",
         "build",
-        "javaversion",
         "memory",
         "ip",
         "port",
@@ -96,30 +78,30 @@
   ],
   "install": [
     {
-      "if": "javaversion != '' && env == 'host'",
+      "if": "env == 'host'",
       "type": "javadl",
-      "version": "${javaversion}"
+      "version": "21"
     },
     {
       "type": "download",
       "files": [
-        "https://api.mohistmc.com/project/mohist/${version}/builds/${build}/download"
+        "https://api.mohistmc.com/project/youer/1.21.1/builds/${build}/download"
       ]
     },
     {
       "type": "move",
-      "source": "mohist-*-server.jar",
+      "source": "youer-*-server.jar",
       "target": "server.jar"
     },
     {
       "type": "writefile",
-      "text": "#!/bin/sh\nset -e\nif [ ! -f server.jar ]; then\n  found=\"\"\n  for f in mohist-*-server.jar mohist-*.jar; do\n    if [ -f \"$f\" ]; then\n      found=\"$f\"\n      break\n    fi\n  done\n  if [ -n \"$found\" ]; then\n    mv \"$found\" server.jar\n  elif [ -f download ]; then\n    mv download server.jar\n  fi\nfi\nif [ ! -f server.jar ]; then\n  echo \"Mohist jar was not downloaded. Check the Minecraft version and build id.\" >&2\n  ls -la >&2 || true\n  exit 1\nfi\nsize=$(wc -c < server.jar)\nif [ \"$size\" -lt 1000000 ]; then\n  echo \"server.jar is too small to be Mohist ($size bytes). The download was not the server jar.\" >&2\n  exit 1\nfi\n",
-      "target": "rename-mohist.sh"
+      "text": "#!/bin/sh\nset -e\nif [ ! -f server.jar ]; then\n  found=\"\"\n  for f in youer-*-server.jar youer-*.jar; do\n    if [ -f \"$f\" ]; then\n      found=\"$f\"\n      break\n    fi\n  done\n  if [ -n \"$found\" ]; then\n    mv \"$found\" server.jar\n  elif [ -f download ]; then\n    mv download server.jar\n  fi\nfi\nif [ ! -f server.jar ]; then\n  echo \"Youer jar was not downloaded. Check the build id.\" >&2\n  ls -la >&2 || true\n  exit 1\nfi\nsize=$(wc -c < server.jar)\nif [ \"$size\" -lt 1000000 ]; then\n  echo \"server.jar is too small to be Youer ($size bytes). The download was not the server jar.\" >&2\n  exit 1\nfi\n",
+      "target": "rename-youer.sh"
     },
     {
       "type": "command",
       "commands": [
-        "sh rename-mohist.sh"
+        "sh rename-youer.sh"
       ]
     },
     {
@@ -145,7 +127,7 @@
   "run": {
     "command": [
       {
-        "command": "java${javaversion} -Xmx${memory}M -Dterminal.jline=false -Dterminal.ansi=true -Dlog4j2.formatMsgNoLookups=true ${jvmArgs} -jar server.jar nogui",
+        "command": "java21 -Xmx${memory}M -Dterminal.jline=false -Dterminal.ansi=true -Dlog4j2.formatMsgNoLookups=true ${jvmArgs} -jar server.jar nogui",
         "if": "env == 'host'"
       },
       {
@@ -169,7 +151,7 @@
     },
     {
       "type": "docker",
-      "image": "eclipse-temurin:${javaversion}",
+      "image": "eclipse-temurin:21",
       "portBindings": [
         "0.0.0.0:${port}:${port}/tcp"
       ]

@@ -1,8 +1,8 @@
-# Mohist PufferPanel template
+# Youer 1.21.1 PufferPanel template
 
-PufferPanel 3.x template for [Mohist](https://mohistmc.com/downloadSoftware?project=mohist), the Forge + Bukkit/Spigot hybrid. The default server is Minecraft **1.20.1** on Java **17**.
+PufferPanel 3.x template for [Youer 1.21.1](https://mohistmc.com/downloadSoftware?project=youer&projectVersion=1.21.1), the NeoForge + Bukkit/Spigot hybrid. It installs that download on Java 21.
 
-This repository is only Mohist. It does not install Youer or NeoForge.
+This repository does not install Forge Mohist 1.20.1.
 
 ## Repository layout
 
@@ -12,8 +12,8 @@ PufferPanel clones the branch, then loads each first-level `*.json` file (except
 .
 ├── LICENSE
 ├── README.md
-└── mohist/
-    ├── mohist.json
+└── youer/
+    ├── youer.json
     └── README.md
 ```
 
@@ -22,18 +22,14 @@ PufferPanel clones the branch, then loads each first-level `*.json` file (except
 1. In PufferPanel, open **Templates** and click **Add Template Repository**.
 2. Fill in the dialog:
 
-   - **Repository Name:** `Mohist`
+   - **Repository Name:** `Youer`
    - **Repository URL:** `https://github.com/YourLovelyFox/mohist.git`
    - **Repository Branch:** `main`
 
-3. Save the repository and import **Mohist - Minecraft** (`mohist`).
-4. Set the EULA to true. If you change the Minecraft version, set Java to match, then click **Install** and **Start**.
+3. Save the repository and import **Youer 1.21.1 - Minecraft** (`youer`).
+4. Set the EULA to true, then click **Install** and **Start**.
 
-| Minecraft version | Java version |
-| --- | --- |
-| 1.18.2, 1.19.2, 1.19.4, 1.20.1, 1.20.2 | 17 |
-| 1.16.5 | 11 |
-| 1.12.2, 1.7.10 | 8 |
+PufferPanel caches a cloned repository for about 5 minutes. If this repository was already added while it still contained Mohist 1.20.1, remove it and add it again, or wait 5 minutes and refresh the templates. The old Mohist template is gone.
 
 ## License
 
