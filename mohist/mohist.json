@@ -1,0 +1,213 @@
+{
+  "type": "minecraft-java",
+  "display": "Mohist - Minecraft",
+  "icon": "minecraft-java",
+  "data": {
+    "build": {
+      "type": "string",
+      "value": "latest",
+      "display": "Mohist Build",
+      "desc": "Build to install. Use <code>latest</code>, or a numeric build id from <a href='https://api.mohistmc.com/project/mohist/1.20.1/builds'>the builds API</a> (the <code>id</code> field). Replace <code>1.20.1</code> in that URL with the Minecraft version you selected. The short commit hash on the download page is not a build id.",
+      "required": true,
+      "userEdit": true
+    },
+    "eula": {
+      "type": "boolean",
+      "value": false,
+      "display": "EULA Agreement (true/false)",
+      "desc": "Do you (or the server owner) agree to the <a href='https://account.mojang.com/documents/minecraft_eula'>Minecraft EULA?</a>",
+      "required": true,
+      "userEdit": true
+    },
+    "ip": {
+      "type": "string",
+      "value": "0.0.0.0",
+      "display": "IP",
+      "desc": "What IP to bind the server to",
+      "required": true,
+      "userEdit": false
+    },
+    "javaversion": {
+      "type": "string",
+      "value": "17",
+      "display": "Java Version",
+      "desc": "Must match the Minecraft version. 1.18.2 through 1.20.2 need 17. 1.16.5 needs 11. 1.12.2 and 1.7.10 need 8.",
+      "required": true,
+      "userEdit": true
+    },
+    "jvmArgs": {
+      "type": "string",
+      "value": "",
+      "display": "JVM Arguments",
+      "desc": "Extra JVM arguments to pass",
+      "required": false,
+      "userEdit": false
+    },
+    "memory": {
+      "type": "integer",
+      "value": 4096,
+      "display": "Memory (MB)",
+      "desc": "How much memory in MB to allocate to the Java heap. Modded servers usually need 4 GB or more.",
+      "required": true,
+      "userEdit": false
+    },
+    "motd": {
+      "type": "string",
+      "value": "A Mohist Server\\n\\u00A79 hosted on PufferPanel",
+      "display": "MOTD message of the day",
+      "desc": "This is the message that is displayed in the server list of the client, below the name. The MOTD does support <a href='https://minecraft.wiki/w/Formatting_codes' target='_blank'>color and formatting codes</a>.",
+      "required": true,
+      "userEdit": true
+    },
+    "port": {
+      "type": "integer",
+      "value": 25565,
+      "display": "Port",
+      "desc": "What port to bind the server to",
+      "required": true,
+      "userEdit": false
+    },
+    "version": {
+      "type": "string",
+      "value": "1.20.1",
+      "display": "Minecraft Version",
+      "desc": "Mohist version to install. This is the Forge + Bukkit/Spigot hybrid. 1.21.1 is Youer, not Mohist.",
+      "required": true,
+      "userEdit": true,
+      "options": [
+        {
+          "value": "1.20.1",
+          "display": "1.20.1"
+        },
+        {
+          "value": "1.20.2",
+          "display": "1.20.2"
+        },
+        {
+          "value": "1.19.4",
+          "display": "1.19.4"
+        },
+        {
+          "value": "1.19.2",
+          "display": "1.19.2"
+        },
+        {
+          "value": "1.18.2",
+          "display": "1.18.2"
+        },
+        {
+          "value": "1.16.5",
+          "display": "1.16.5"
+        },
+        {
+          "value": "1.12.2",
+          "display": "1.12.2"
+        },
+        {
+          "value": "1.7.10",
+          "display": "1.7.10"
+        }
+      ]
+    }
+  },
+  "groups": [
+    {
+      "display": "General",
+      "description": "Mohist is the Forge + Bukkit/Spigot hybrid. Set Java to match the Minecraft version before installing.",
+      "variables": [
+        "eula",
+        "version",
+        "build",
+        "javaversion",
+        "memory",
+        "ip",
+        "port",
+        "motd",
+        "jvmArgs"
+      ],
+      "order": 1
+    }
+  ],
+  "install": [
+    {
+      "type": "javadl",
+      "if": "env == 'host'",
+      "version": "${javaversion}"
+    },
+    {
+      "type": "download",
+      "files": [
+        "https://api.mohistmc.com/project/mohist/${version}/builds/${build}/download"
+      ]
+    },
+    {
+      "type": "move",
+      "source": "mohist-*.jar",
+      "target": "server.jar"
+    },
+    {
+      "type": "move",
+      "source": "download",
+      "target": "server.jar"
+    },
+    {
+      "type": "mkdir",
+      "target": "mods"
+    },
+    {
+      "type": "mkdir",
+      "target": "plugins"
+    },
+    {
+      "type": "writefile",
+      "if": "!file_exists(\"server.properties\")",
+      "text": "server-ip=${ip}\nserver-port=${port}\nmotd=${motd}\n",
+      "target": "server.properties"
+    },
+    {
+      "type": "writefile",
+      "text": "eula=${eula}",
+      "target": "eula.txt"
+    }
+  ],
+  "run": {
+    "command": [
+      {
+        "command": "java${javaversion} -Xmx${memory}M -Dterminal.jline=false -Dterminal.ansi=true -Dlog4j2.formatMsgNoLookups=true ${jvmArgs} -jar server.jar nogui",
+        "if": "env == 'host'"
+      },
+      {
+        "command": "java -Xmx${memory}M -Dterminal.jline=false -Dterminal.ansi=true -Dlog4j2.formatMsgNoLookups=true ${jvmArgs} -jar server.jar nogui"
+      }
+    ],
+    "stop": "stop",
+    "stdin": {
+      "type": "stdin"
+    },
+    "autostart": false,
+    "autorecover": false,
+    "autorestart": false
+  },
+  "environment": {
+    "type": "host"
+  },
+  "supportedEnvironments": [
+    {
+      "type": "host"
+    },
+    {
+      "type": "docker",
+      "image": "eclipse-temurin:${javaversion}",
+      "portBindings": [
+        "0.0.0.0:${port}:${port}/tcp"
+      ]
+    }
+  ],
+  "requirements": {},
+  "stats": {
+    "type": "jcmd"
+  },
+  "query": {
+    "type": "minecraft"
+  }
+}
