@@ -7,7 +7,7 @@
       "type": "string",
       "value": "latest",
       "display": "Mohist Build",
-      "desc": "Build to install. Use <code>latest</code>, or a numeric build id from <a href='https://api.mohistmc.com/project/mohist/1.20.1/builds'>the builds API</a> (the <code>id</code> field). Replace <code>1.20.1</code> in that URL with the Minecraft version you selected. The short commit hash on the download page is not a build id.",
+      "desc": "Build to install. Use latest, or a numeric build id from https://api.mohistmc.com/project/mohist/1.20.1/builds (the id field). Replace 1.20.1 in that URL with the Minecraft version you selected. The short commit hash on the download page is not a build id.",
       "required": true,
       "userEdit": true
     },
@@ -15,7 +15,7 @@
       "type": "boolean",
       "value": false,
       "display": "EULA Agreement (true/false)",
-      "desc": "Do you (or the server owner) agree to the <a href='https://account.mojang.com/documents/minecraft_eula'>Minecraft EULA?</a>",
+      "desc": "Do you (or the server owner) agree to the Minecraft EULA? https://aka.ms/MinecraftEULA",
       "required": true,
       "userEdit": true
     },
@@ -55,7 +55,7 @@
       "type": "string",
       "value": "A Mohist Server\\n\\u00A79 hosted on PufferPanel",
       "display": "MOTD message of the day",
-      "desc": "This is the message that is displayed in the server list of the client, below the name. The MOTD does support <a href='https://minecraft.wiki/w/Formatting_codes' target='_blank'>color and formatting codes</a>.",
+      "desc": "Message shown in the server list, below the name. Color and formatting codes are supported.",
       "required": true,
       "userEdit": true
     },
@@ -71,43 +71,9 @@
       "type": "string",
       "value": "1.20.1",
       "display": "Minecraft Version",
-      "desc": "Mohist version to install. This is the Forge + Bukkit/Spigot hybrid. 1.21.1 is Youer, not Mohist.",
+      "desc": "Mohist version to install. This is the Forge + Bukkit/Spigot hybrid. Supported: 1.20.1, 1.20.2, 1.19.4, 1.19.2, 1.18.2, 1.16.5, 1.12.2, 1.7.10. 1.21.1 is Youer, not Mohist.",
       "required": true,
-      "userEdit": true,
-      "options": [
-        {
-          "value": "1.20.1",
-          "display": "1.20.1"
-        },
-        {
-          "value": "1.20.2",
-          "display": "1.20.2"
-        },
-        {
-          "value": "1.19.4",
-          "display": "1.19.4"
-        },
-        {
-          "value": "1.19.2",
-          "display": "1.19.2"
-        },
-        {
-          "value": "1.18.2",
-          "display": "1.18.2"
-        },
-        {
-          "value": "1.16.5",
-          "display": "1.16.5"
-        },
-        {
-          "value": "1.12.2",
-          "display": "1.12.2"
-        },
-        {
-          "value": "1.7.10",
-          "display": "1.7.10"
-        }
-      ]
+      "userEdit": true
     }
   },
   "groups": [
@@ -130,8 +96,8 @@
   ],
   "install": [
     {
+      "if": "javaversion != '' && env == 'host'",
       "type": "javadl",
-      "if": "env == 'host'",
       "version": "${javaversion}"
     },
     {
@@ -142,13 +108,19 @@
     },
     {
       "type": "move",
-      "source": "mohist-*.jar",
+      "source": "mohist-*-server.jar",
       "target": "server.jar"
     },
     {
-      "type": "move",
-      "source": "download",
-      "target": "server.jar"
+      "type": "writefile",
+      "text": "#!/bin/sh\nset -e\nif [ ! -f server.jar ]; then\n  found=\"\"\n  for f in mohist-*-server.jar mohist-*.jar; do\n    if [ -f \"$f\" ]; then\n      found=\"$f\"\n      break\n    fi\n  done\n  if [ -n \"$found\" ]; then\n    mv \"$found\" server.jar\n  elif [ -f download ]; then\n    mv download server.jar\n  fi\nfi\nif [ ! -f server.jar ]; then\n  echo \"Mohist jar was not downloaded. Check the Minecraft version and build id.\" >&2\n  ls -la >&2 || true\n  exit 1\nfi\nsize=$(wc -c < server.jar)\nif [ \"$size\" -lt 1000000 ]; then\n  echo \"server.jar is too small to be Mohist ($size bytes). The download was not the server jar.\" >&2\n  exit 1\nfi\n",
+      "target": "rename-mohist.sh"
+    },
+    {
+      "type": "command",
+      "commands": [
+        "sh rename-mohist.sh"
+      ]
     },
     {
       "type": "mkdir",
@@ -159,14 +131,14 @@
       "target": "plugins"
     },
     {
-      "type": "writefile",
       "if": "!file_exists(\"server.properties\")",
+      "type": "writefile",
       "text": "server-ip=${ip}\nserver-port=${port}\nmotd=${motd}\n",
       "target": "server.properties"
     },
     {
       "type": "writefile",
-      "text": "eula=${eula}",
+      "text": "eula=${eula}\n",
       "target": "eula.txt"
     }
   ],

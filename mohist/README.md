@@ -23,7 +23,7 @@ After the first install, edit `server.properties` in the file manager (or delete
 ## How install and launch work
 
 1. Download `https://api.mohistmc.com/project/mohist/${version}/builds/${build}/download`. Mohist redirects that URL to a jar named `mohist-<version>-<commit>-server.jar`.
-2. Rename that jar to `server.jar`.
+2. Rename that jar to `server.jar`. Install stops if the file is missing or smaller than 1 MB, so a redirect page is not saved as the server jar.
 3. Create `mods` and `plugins`.
 4. Write `eula.txt`, and write `server.properties` only if it does not already exist.
 5. Start with `java -Xmx${memory}M -jar server.jar nogui`. The stop command is `stop`.
